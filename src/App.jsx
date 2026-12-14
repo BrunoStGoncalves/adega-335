@@ -23,9 +23,11 @@ function Layout() {
       <nav className="menu">
         <div className="marca">Adega <span>335</span></div>
         <div className="sub-marca">{perfil.papel === 'dono' ? 'Gestão' : 'Frente de caixa'}</div>
-        {MENU[perfil.papel].map(([to, l]) => (
-          <NavLink key={to} to={to}>{l}</NavLink>
-        ))}
+        <div className="links">
+          {MENU[perfil.papel].map(([to, l]) => (
+            <NavLink key={to} to={to}>{l}</NavLink>
+          ))}
+        </div>
         <div className="quem">
           <span><b>{perfil.nome}</b><br />{perfil.papel === 'dono' ? 'Proprietário' : 'Operador de caixa'}</span>
           <button onClick={sair}>Sair</button>

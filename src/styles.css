@@ -53,6 +53,7 @@ label.check input { width: auto; }
 .marca { font: 700 26px var(--titulo); padding: 4px 10px 0; color: #fff; }
 .marca span { color: var(--dourado); }
 .sub-marca { font-size: 13px; color: #A9ADB0; padding: 0 10px 16px; }
+.links { display: flex; flex-direction: column; gap: 4px; }
 .menu a { color: #D7D9DB; text-decoration: none; padding: 13px 12px; border-radius: 12px; font-weight: 700; }
 .menu a.active { background: rgba(212,168,42,.18); color: #fff; box-shadow: inset 3px 0 0 var(--dourado); }
 .quem { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding: 12px 10px 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #A9ADB0; }
@@ -128,16 +129,51 @@ label.check input { width: auto; }
 .modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; margin: 0; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--grafite); color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 700; z-index: 20; max-width: calc(100% - 32px); }
 
+/* ---------- Celular e tablet em pé ---------- */
+.barra-total { display: none; }
 @media (max-width: 900px) {
-  .app { flex-direction: column; }
-  .app { align-items: stretch; }
-  .menu { width: auto; height: auto; flex-direction: row; flex-wrap: wrap; z-index: 5; }
-  .menu a { padding: 10px 12px; }
-  .marca, .sub-marca { width: 100%; }
-  .quem { margin-top: 0; width: 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+  .app { flex-direction: column; align-items: stretch; }
+  /* Cabeçalho fixo no topo: marca + usuário/Sair na 1ª linha, menu rolando na 2ª */
+  .menu { width: auto; height: auto; position: sticky; top: 0; z-index: 8; overflow: visible;
+          display: grid; grid-template-columns: 1fr auto; grid-template-areas: "marca quem" "links links";
+          gap: 8px 12px; padding: 10px 16px; }
+  .marca { grid-area: marca; font-size: 22px; padding: 0; align-self: center; }
+  .sub-marca { display: none; }
+  .quem { grid-area: quem; margin-top: 0; border-top: 0; padding: 0; flex-direction: row; align-items: center; gap: 10px; font-size: 12px; }
+  .quem b { font-size: 14px; }
+  .quem button { padding: 8px 14px; }
+  .links { grid-area: links; flex-direction: row; overflow-x: auto; gap: 6px; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  .links::-webkit-scrollbar { display: none; }
+  .menu a { padding: 9px 14px; white-space: nowrap; border-radius: 999px; background: rgba(255,255,255,.06); font-size: 15px; }
+  .menu a.active { box-shadow: inset 0 0 0 1px var(--dourado); }
+  .conteudo { padding: 16px 16px 96px; }
+  h1 { font-size: 24px; }
+  .topo { margin-bottom: 14px; }
+  .abas { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .abas button { white-space: nowrap; flex: none; }
   .pdv { grid-template-columns: 1fr; }
-  .carrinho { position: static; }
-  .conteudo { padding: 16px; }
+  .carrinho { position: static; scroll-margin-top: 120px; }
+  .grade { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .prod { min-height: 104px; padding: 12px; }
+  .preco { font-size: 19px; }
+  .leitor { font-size: 17px; padding: 14px; }
+  .total strong { font-size: 30px; }
+  .destaque { gap: 14px; }
+  .destaque b { font-size: 26px; }
+  .destaque div:first-child b { font-size: 32px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .kpi b { font-size: 21px; }
+  .colunas { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .barra-h { grid-template-columns: 1fr; gap: 4px; }
+  .filtros input, .filtros select { flex: 1 1 100%; }
+  .modal-fundo { padding: 8px; align-items: end; }
+  .modal { max-height: 94vh; }
+  /* Atalho fixo para o carrinho no celular */
+  .barra-total { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 9; align-items: center; justify-content: space-between;
+                 gap: 12px; background: var(--grafite); color: #fff; border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .barra-total strong { color: var(--dourado); font: 700 22px var(--titulo); }
+  .toast { bottom: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

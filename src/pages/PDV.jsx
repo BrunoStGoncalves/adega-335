@@ -143,7 +143,12 @@ function Vender({ mostrar }) {
         </div>
       </div>
 
-      <aside className="card carrinho">
+      {carrinho.length > 0 && (
+        <button className="barra-total" onClick={() => document.getElementById('carrinho')?.scrollIntoView({ behavior: 'smooth' })}>
+          <span>Ver carrinho · {carrinho.reduce((s, i) => s + i.quantidade, 0)} item(ns)</span><strong>{brl(t)}</strong>
+        </button>
+      )}
+      <aside className="card carrinho" id="carrinho">
         <h2>Carrinho</h2>
         {carrinho.length ? carrinho.map((i) => (
           <div className="linha" key={i.id}>

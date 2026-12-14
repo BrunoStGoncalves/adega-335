@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35087556/README.md)
 # Adega 335 — Sistema de caixa e gestão
 
 Sistema web de PDV (frente de caixa) e gestão para a Adega 335.
@@ -16,6 +15,7 @@ Sistema web de PDV (frente de caixa) e gestão para a Adega 335.
 | Produtos e combos: cadastrar, editar, excluir ou inativar | Diminuir e remover itens do carrinho |
 | Estoque: entrada, saída, ajuste por contagem e histórico | Troco automático no dinheiro |
 | Caixas de todos os operadores e registro de atividades | Sangria e reforço |
+| Fiados: receber e consultar | Fiados: registrar e receber |
 | Usuários: cadastrar, ativar ou desativar, trocar perfil, redefinir senha | Ver só as próprias vendas |
 
 Regras garantidas pelo banco:
@@ -73,3 +73,10 @@ Funciona com qualquer leitor USB ou Bluetooth que se comporte como teclado. O ca
 - Precisa de internet no caixa.
 - No plano gratuito, o Supabase pausa projetos sem uso por cerca de 1 semana e não oferece backup automático pra baixar. Pra uso comercial, avalie o plano pago ou exporte o banco periodicamente.
 - Ainda não tem: fichas técnicas de drinks, fornecedores e compras, contas a pagar e relatórios exportáveis (fase 2).
+
+## Antes de entregar ao cliente
+
+1. Rode `supabase/limpar_dados_de_teste.sql` no SQL Editor (apaga vendas e caixas de teste; mantém produtos e usuários).
+2. Em Estoque → Ajuste, informe a contagem real de cada produto.
+3. Em Usuários, cadastre o dono (perfil Proprietário) e os funcionários; o dono desativa os acessos de teste.
+4. Supabase: plano Pro quando a adega começar a usar todo dia (backup diário e sem pausa).
