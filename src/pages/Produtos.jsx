@@ -2,10 +2,16 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import { supabase, rpc } from '../supabase.js'
 import { brl, pct, lerValor, mensagemErro } from '../lib/formato.js'
 import { useToast, Toast, Modal } from './comum.jsx'
+import { useAuth } from '../auth.jsx'
 
 const VAZIO = { nome: '', categoria_id: '', marca: '', codigo_barras: '', codigo_interno: '', descricao: '', custo: '', preco: '', estoque: '0', estoque_minimo: '0', eh_combo: false, itens: [] }
 
 export default function Produtos() {
+  const { ehDono } = useAuth()
+  return ehDono ? <ProdutosDono /> : <ProdutosOperador />
+}
+
+function ProdutosDono() {
   const [lista, setLista] = useState([])
   const [cats, setCats] = useState([])
   const [busca, setBusca] = useState('')
@@ -64,7 +70,7 @@ export default function Produtos() {
               const c = custoDe(p)
               return (
                 <tr key={p.id} className={p.ativo ? '' : 'inativo'}>
-                  <td><b>{p.nome}</b>{p.marca && <div className="mini">{p.marca}</div>}{p.eh_combo && <span className="pilula">Combo</span>}</td>
+                  <td><b>{p.nome}</b>{p.marca && <div className="mini">{p.marca}</div>}{p.eh_combo && <span className="pilula">Combo</span>}{!p.eh_combo && p.ativo && Number(p.custo) === 0 && <span className="pilula aviso">Sem custo</span>}</td>
                   <td>{p.categorias?.nome}</td>
                   <td>{p.codigo_barras || p.codigo_interno ? <>{p.codigo_barras && <div>{p.codigo_barras}</div>}{p.codigo_interno && <div className="mini">Interno: {p.codigo_interno}</div>}</> : '—'}</td>
                   <td>{brl(c)}</td><td>{brl(p.preco)}</td><td>{pct(p.preco > 0 ? (p.preco - c) / p.preco : NaN)}</td>
@@ -179,7 +185,101 @@ function Formulario({ inicial, cats, produtos, custoCombo, aoFechar, aoSalvar, m
           <label>Estoque mínimo (alerta)<input type="number" min="0" value={f.estoque_minimo} onChange={set('estoque_minimo')} /></label>
         </>}
         <label className="largo">Descrição<input value={f.descricao || ''} onChange={set('descricao')} /></label>
-        <button className="btn grande verde largo" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <div className="largo salvar-fixo"><button className="btn grande verde" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button></div>
+      </form>
+    </Modal>
+  )
+}
+
+// ---------- Visão do operador: sem custo/margem, sem excluir, sem combos ----------
+const VAZIO_OP = { nome: '', categoria_id: '', marca: '', codigo_barras: '', codigo_interno: '', descricao: '', preco: '', estoque: '0', estoque_minimo: '0' }
+
+function ProdutosOperador() {
+  const [lista, setLista] = useState(null)
+  const [cats, setCats] = useState([])
+  const [busca, setBusca] = useState('')
+  const [cat, setCat] = useState('')
+  const [edit, setEdit] = useState(null)
+  const [toast, mostrar] = useToast()
+
+  const carregar = useCallback(async () => {
+    try {
+      const [p, c] = await Promise.all([rpc('produtos_gestao'), supabase.from('categorias').select('*').order('nome')])
+      setLista(p); setCats(c.data || [])
+    } catch (e) { mostrar(mensagemErro(e)) }
+  }, [mostrar])
+  useEffect(() => { carregar() }, [carregar])
+
+  const filtrada = (lista || []).filter((p) => (!cat || p.categoria_id === Number(cat)) &&
+    (!busca || p.nome.toLowerCase().includes(busca.toLowerCase()) || (p.codigo_barras || '').includes(busca) || (p.codigo_interno || '').toLowerCase().includes(busca.toLowerCase())))
+
+  return (
+    <>
+      <div className="topo">
+        <div><h1>Produtos</h1><p className="sub">{(lista || []).length} produtos ativos</p></div>
+        <button className="btn" onClick={() => setEdit({ ...VAZIO_OP, categoria_id: cats[0]?.id || '' })}>+ Novo produto</button>
+      </div>
+      <div className="filtros">
+        <input placeholder="Buscar por nome ou código" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Todas as categorias</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>
+      </div>
+      <div className="card rolagem">
+        <table className="tabela">
+          <thead><tr><th>Produto</th><th>Categoria</th><th>Código</th><th className="num">Venda</th><th className="num">Estoque</th><th></th></tr></thead>
+          <tbody>
+            {filtrada.map((p) => (
+              <tr key={p.id}>
+                <td><b>{p.nome}</b>{p.marca && <div className="mini">{p.marca}</div>}{p.eh_combo && <span className="pilula">Combo</span>}</td>
+                <td>{p.categoria}</td>
+                <td>{p.codigo_barras || p.codigo_interno ? <>{p.codigo_barras && <div>{p.codigo_barras}</div>}{p.codigo_interno && <div className="mini">Interno: {p.codigo_interno}</div>}</> : '—'}</td>
+                <td className="num">{brl(p.preco)}</td>
+                <td className="num">{p.eh_combo ? <span className="mini">usa os itens</span> : <span className={p.estoque <= 0 ? 'pilula perigo' : ''}>{p.estoque}</span>}</td>
+                <td className="acoes">{!p.eh_combo && <button className="btn claro pequeno" onClick={() => setEdit({ ...p, preco: String(p.preco).replace('.', ','), estoque: String(p.estoque), estoque_minimo: String(p.estoque_minimo) })}>Editar</button>}</td>
+              </tr>
+            ))}
+            {lista && !filtrada.length && <tr><td colSpan="6" className="vazio">Nenhum produto encontrado.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {edit && <FormOperador inicial={edit} cats={cats} mostrar={mostrar} aoFechar={() => setEdit(null)} aoSalvar={(m) => { setEdit(null); mostrar(m); carregar() }} />}
+      <Toast texto={toast} />
+    </>
+  )
+}
+
+function FormOperador({ inicial, cats, mostrar, aoFechar, aoSalvar }) {
+  const [f, setF] = useState(inicial)
+  const [salvando, setSalvando] = useState(false)
+  const novo = !inicial.id
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  async function salvar(e) {
+    e.preventDefault()
+    const preco = lerValor(f.preco)
+    if (!f.nome.trim()) return mostrar('Informe o nome.')
+    if (novo && (!Number.isFinite(preco) || preco <= 0)) return mostrar('Informe o preço de venda.')
+    setSalvando(true)
+    try {
+      await rpc('salvar_produto_operador', { p_id: inicial.id || null, p_dados: {
+        nome: f.nome, categoria_id: Number(f.categoria_id), marca: f.marca, codigo_barras: f.codigo_barras, codigo_interno: f.codigo_interno,
+        descricao: f.descricao, preco, estoque: parseInt(f.estoque) || 0, estoque_minimo: parseInt(f.estoque_minimo) || 0 } })
+      aoSalvar(novo ? `${f.nome} cadastrado. O proprietário completa o custo.` : `${f.nome} atualizado`)
+    } catch (err) { mostrar(mensagemErro(err)) } finally { setSalvando(false) }
+  }
+  return (
+    <Modal titulo={novo ? 'Novo produto' : 'Editar produto'} aoFechar={aoFechar}>
+      <form onSubmit={salvar} className="form">
+        <label className="largo">Nome<input autoFocus value={f.nome} onChange={set('nome')} /></label>
+        <label>Categoria<select value={f.categoria_id} onChange={set('categoria_id')}>{cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
+        <label>Marca<input value={f.marca || ''} onChange={set('marca')} /></label>
+        <label>Código de barras<input value={f.codigo_barras || ''} onChange={set('codigo_barras')} placeholder="Bipe aqui" /></label>
+        <label>Código interno<input value={f.codigo_interno || ''} onChange={set('codigo_interno')} /></label>
+        {novo ? <>
+          <label>Preço de venda (R$)<input inputMode="decimal" value={f.preco} onChange={set('preco')} /></label>
+          <label>Estoque inicial<input type="number" min="0" value={f.estoque} onChange={set('estoque')} /></label>
+        </> : <p className="largo mini">Preço: {brl(inicial.preco)} · Estoque: {inicial.estoque} un. Preço só o proprietário altera; estoque pela tela Estoque.</p>}
+        <label>Estoque mínimo (alerta)<input type="number" min="0" value={f.estoque_minimo} onChange={set('estoque_minimo')} /></label>
+        <label className="largo">Descrição<input value={f.descricao || ''} onChange={set('descricao')} /></label>
+        <div className="largo salvar-fixo"><button className="btn grande verde" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button></div>
       </form>
     </Modal>
   )

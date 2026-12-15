@@ -79,7 +79,19 @@ label.check input { width: auto; }
 .preco { font: 700 22px var(--titulo); }
 .estq { font-size: 13px; font-weight: 700; color: var(--verde); }
 .estq.baixo { color: var(--perigo); }
-.carrinho { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; margin: 0; }
+/* Carrinho cabe sempre na tela: a lista de itens rola por dentro e o total + Finalizar ficam visíveis */
+.carrinho { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; margin: 0; max-height: calc(100vh - 32px); }
+.carrinho > * { flex: none; }
+.carrinho > .itens { flex: 1 1 auto; min-height: 64px; overflow-y: auto; margin: 0 -8px; padding: 0 8px; }
+.carrinho .linha { padding: 8px 0; }
+.carrinho .formas button { padding: 10px 6px; }
+.carrinho .btn.grande { padding: 14px; }
+@media (max-height: 760px) and (min-width: 901px) {
+  .carrinho h2 { margin-bottom: 0; }
+  .total { padding: 10px 16px; }
+  .total strong { font-size: 30px; }
+  .carrinho .fiado textarea { min-height: 0; }
+}
 .linha { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
 .qtd { display: flex; gap: 8px; align-items: center; }
 .qtd button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--linha); background: var(--chip); font-size: 20px; font-weight: 800; }
@@ -180,3 +192,19 @@ label.check input { width: auto; }
 textarea { font: inherit; font-size: 17px; padding: 11px 12px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; width: 100%; resize: vertical; }
 .fiado { display: flex; flex-direction: column; gap: 10px; background: #FFF6D9; border: 1px solid var(--dourado); border-radius: 12px; padding: 12px; }
 .formas button { flex: 1 1 30%; }
+
+/* Botão Salvar sempre visível dentro das janelas (monitores baixos) */
+.salvar-fixo { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 20px; background: var(--card); border-top: 1px solid var(--linha); z-index: 2; }
+/* Estoque */
+.resumo-estoque { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.filtro-kpi { text-align: left; cursor: pointer; margin: 0; font: inherit; }
+.filtro-kpi.ativa { border-color: var(--grafite); box-shadow: inset 0 0 0 1px var(--grafite); }
+.kpi b.perigo { color: var(--perigo); } .kpi b.aviso { color: var(--dourado-txt); }
+.pilula.aviso { background: #FFF1C9; color: var(--dourado-txt); }
+.tabela th.num, .tabela td.num { text-align: right; }
+@media (max-width: 900px) {
+  .carrinho { max-height: none; }
+  .carrinho > .itens { overflow: visible; }
+  .resumo-estoque { gap: 8px; }
+  .resumo-estoque .kpi span { font-size: 12px; }
+}

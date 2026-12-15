@@ -12,7 +12,7 @@ import Fiados from './pages/Fiados.jsx'
 
 const MENU = {
   dono: [['/painel', 'Painel'], ['/caixa', 'Caixa (PDV)'], ['/fiados', 'Fiados'], ['/produtos', 'Produtos'], ['/estoque', 'Estoque'], ['/caixas', 'Caixas'], ['/usuarios', 'Usuários']],
-  operador: [['/caixa', 'Caixa'], ['/fiados', 'Fiados'], ['/minhas-vendas', 'Minhas vendas']],
+  operador: [['/caixa', 'Caixa'], ['/fiados', 'Fiados'], ['/produtos', 'Produtos'], ['/estoque', 'Estoque'], ['/minhas-vendas', 'Minhas vendas']],
 }
 const INICIO = { dono: '/painel', operador: '/caixa' }
 
@@ -57,13 +57,13 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/caixa" element={<PDV />} />
           <Route path="/fiados" element={<Fiados />} />
+          <Route path="/produtos" element={<Produtos />} />
+          <Route path="/estoque" element={<Estoque />} />
           <Route element={<Protegida papeis={['operador']} />}>
             <Route path="/minhas-vendas" element={<MinhasVendas />} />
           </Route>
           <Route element={<Protegida papeis={['dono']} />}>
             <Route path="/painel" element={<Painel />} />
-            <Route path="/produtos" element={<Produtos />} />
-            <Route path="/estoque" element={<Estoque />} />
             <Route path="/caixas" element={<Caixas />} />
             <Route path="/usuarios" element={<Usuarios />} />
           </Route>

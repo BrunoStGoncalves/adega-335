@@ -150,6 +150,7 @@ function Vender({ mostrar }) {
       )}
       <aside className="card carrinho" id="carrinho">
         <h2>Carrinho</h2>
+        <div className="itens">
         {carrinho.length ? carrinho.map((i) => (
           <div className="linha" key={i.id}>
             <div><b>{i.nome}</b><div className="mini">{brl(i.preco)} cada</div></div>
@@ -162,6 +163,7 @@ function Vender({ mostrar }) {
             <button className="link-perigo" onClick={() => setCarrinho(remover(carrinho, i.id))}>Remover</button>
           </div>
         )) : <p className="vazio">Carrinho vazio. Bipe o primeiro produto.</p>}
+        </div>
 
         <div className="total"><span>TOTAL</span><strong>{brl(t)}</strong></div>
         <div className="formas">

@@ -31,7 +31,7 @@ Regras garantidas pelo banco:
 ### 1. Supabase
 
 1. Crie uma conta e uma **organização própria** em supabase.com e, dentro dela, um projeto. Região sugerida: South America (São Paulo).
-2. No projeto, abra **SQL Editor**, cole todo o arquivo `supabase/migrations/001_schema.sql` e clique em **Run**. Depois faça o mesmo com `002_fiado_dose.sql` (categoria Dose, fiado e consumo do dono).
+2. No projeto, abra **SQL Editor**, cole todo o arquivo `supabase/migrations/001_schema.sql` e clique em **Run**. Depois faça o mesmo com `002_fiado_dose.sql` (categoria Dose, fiado e consumo do dono). Por último, `003_operador_produtos_estoque.sql` (operador ajuda em Produtos e Estoque).
 3. Em **Authentication → Sign In / Providers → Email**:
    - desligue **Confirm email**;
    - deixe **Allow new users to sign up** ligado. O dono cadastra funcionários por esse fluxo, e qualquer cadastro feito de fora já nasce **desativado**.
